@@ -1,0 +1,66 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check if user owns the document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    // Users collection - users can read/write their own profile
+    match /users/{userId} {
+      // Allow users to read and write their own profile
+      allow read, write: if isOwner(userId);
+      
+      // Calories subcollection
+      match /calories/{date} {
+        allow read, write: if isOwner(userId);
+        
+        // Meals subcollection
+        match /meals/{mealId} {
+          allow read, write, delete: if isOwner(userId);
+        }
+      }
+      
+      // Moods subcollection
+      match /moods/{moodId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+      
+      // Steps subcollection
+      match /steps/{date} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Water subcollection
+      match /water/{date} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // Sleep subcollection
+      match /sleep/{date} {
+        allow read, write: if isOwner(userId);
+      }
+      
+      // BMI subcollection
+      match /bmi/{bmiId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+      
+      // Heart Rate subcollection
+      match /heartRate/{heartRateId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+      
+      // Workouts subcollection
+      match /workouts/{workoutId} {
+        allow read, write, delete: if isOwner(userId);
+      }
+    }
+  }
+}
+
